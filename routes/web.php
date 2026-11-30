@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
@@ -22,3 +24,6 @@ Route::get('/hello', function (): string {
 Route::get('/greet/{name?}', function (string $name = 'Guest'): string {
     return 'Hello, '.$name.'!';
 })->name('greet');
+
+Route::resource('students', StudentController::class);
+Route::resource('courses', CourseController::class);
