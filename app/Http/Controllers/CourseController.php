@@ -10,6 +10,18 @@ use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
+    public function search(Request $request): \Illuminate\Http\JsonResponse
+{
+    $search = trim((string) $request->query('search', ''));
+
+    $courses = Course::when($search !== '', function ($query) use ($search) {
+            $query->where('name', 'like', "%{$search}%");
+        })
+        ->latest()
+        ->get();
+
+    return response()->json($courses);
+}
     public function index(): View
     {
         return view('course.list', ['courses' => Course::all()]);

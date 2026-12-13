@@ -25,5 +25,8 @@ Route::get('/greet/{name?}', function (string $name = 'Guest'): string {
     return 'Hello, '.$name.'!';
 })->name('greet');
 
+Route::get('/courses/search', [CourseController::class, 'search'])->name('courses.search');
+Route::get('/students/data', [StudentController::class, 'data'])->name('students.data');
+
 Route::resource('students', StudentController::class);
 Route::resource('courses', CourseController::class);

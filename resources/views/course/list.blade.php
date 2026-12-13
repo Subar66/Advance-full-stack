@@ -2,6 +2,11 @@
     <h1>Courses</h1>
     <a href="{{ route('courses.create') }}" class="btn">Create Course</a>
 
+    <div class="form-group">
+        <label for="course-search">Search Courses</label>
+        <input type="search" id="course-search" placeholder="Search by course name...">
+    </div>
+
     <table>
         <thead>
             <tr>
@@ -14,7 +19,7 @@
                 <th>Actions</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody id="course-results">
             @forelse($courses as $course)
                 <tr>
                     <td>{{ $course->id }}</td>
@@ -36,4 +41,76 @@
             @endforelse
         </tbody>
     </table>
+
+    <script>
+        const csrfToken = "{{ csrf_token() }}";
+        const courseSearchInput = document.querySelector('#course-search');
+        const courseResults = document.querySelector('#course-results');
+
+        let courseSearchTimeout;
+        let courseController;
+
+        async function searchCourses(search) {
+            if (courseController) {
+                courseController.abort();
+            }
+            courseController = new AbortController();
+
+            const params = new URLSearchParams({ search });
+
+            try {
+                const response = await fetch(`{{ route('courses.search') }}?${params}`, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: courseController.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server responded with status ${response.status}`);
+                }
+
+                const courses = await response.json();
+
+                if (courses.length === 0) {
+                    courseResults.innerHTML = '<tr><td colspan="7">No courses found.</td></tr>';
+                    return;
+                }
+
+                courseResults.innerHTML = courses.map(buildCourseRow).join('');
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+                courseResults.innerHTML = '<tr><td colspan="7">Could not load courses. Please try again.</td></tr>';
+                console.error('Course search failed:', error);
+            }
+        }
+
+        courseSearchInput.addEventListener('input', function () {
+            const value = this.value;
+            clearTimeout(courseSearchTimeout);
+            courseSearchTimeout = setTimeout(() => searchCourses(value), 300);
+        });
+
+        function buildCourseRow(course) {
+            return `
+                <tr>
+                    <td>${course.id}</td>
+                    <td>${course.name}</td>
+                    <td>${course.duration} weeks</td>
+                    <td>${Number(course.fee).toFixed(2)}</td>
+                    <td>${course.difficulty}</td>
+                    <td>${course.is_active ? 'Yes' : 'No'}</td>
+                    <td>
+                        <a href="/courses/${course.id}">View</a>
+                        <a href="/courses/${course.id}/edit">Edit</a>
+                        <form action="/courses/${course.id}" method="POST" class="inlineform" onsubmit="return confirm('Are you sure you want to delete this record?')">
+                            <input type="hidden" name="_token" value="${csrfToken}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button type="submit" class="btn">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            `;
+        }
+    </script>
 </x-layouts.app>
