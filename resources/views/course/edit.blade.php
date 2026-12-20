@@ -1,13 +1,14 @@
 <x-layouts.app title="Edit Course">
-    <h1>Edit Course</h1>
+    <h1 class="mb-4 text-[2em] font-bold">Edit Course</h1>
 
-    <form action="{{ route('courses.update', $course) }}" method="POST">
+    <form action="{{ route('courses.update', $course) }}" method="POST" class="w-full rounded border border-[#cccccc] bg-white p-4 sm:p-6 md:max-w-xl">
         @csrf
         @method('PUT')
-
         @include('course._form')
 
-        <button type="submit" class="btn">Update Course</button>
-        <a href="{{ route('courses.show', $course) }}">Cancel</a>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <button type="submit" class="inline-block cursor-pointer rounded bg-blue-600 px-3.5 py-2 text-center text-sm text-white hover:bg-blue-700">Update Course</button>
+            <a href="{{ route('courses.show', $course) }}" class="inline-block rounded border border-gray-400 bg-gray-100 px-3.5 py-2 text-center text-sm text-black hover:bg-gray-200">Cancel</a>
+        </div>
     </form>
 </x-layouts.app>

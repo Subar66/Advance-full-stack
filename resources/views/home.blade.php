@@ -1,11 +1,5 @@
-@extends('layouts.app')
-
-@section('title', 'Home')
-
-@section('content')
-    <h1>Welcome to Our Website</h1>
-    <p>This is the home page of our Laravel
-       workshop project.</p>
-    <p>Laravel makes building web applications
-       simple and enjoyable.</p>
-@endsection
+<x-layouts.app title="Home">
+    <h1 class="mb-4 text-[2em] font-bold">Welcome to Our Website</h1>
+    <p class="mb-4">This is the home page of our Laravel workshop project.</p>
+    <p class="mb-4">Laravel makes building web applications simple and enjoyable.</p>
+</x-layouts.app>

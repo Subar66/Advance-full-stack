@@ -6,12 +6,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} | Training Institute</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="flex min-h-screen flex-col bg-white font-sans text-black">
     <x-navbar />
 
-    <main class="container">
+    <main class="container mx-auto flex w-full max-w-[960px] flex-1 flex-col p-4 sm:p-6">
         <x-alert />
         {{ $slot }}
     </main>
